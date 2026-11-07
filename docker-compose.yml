@@ -1,0 +1,25 @@
+# Local MongoDB for Transcride Panel.
+#
+#   docker compose up -d mongo      # start MongoDB (pinned to mongo:8)
+#   ./start.sh run                  # run the backend against it
+#
+# The backend itself runs natively (needs MLX/Apple Silicon), so only the
+# database is containerised. Data persists in the named volume. The panel
+# keeps no on-disk files — uploads are in memory, results live in MongoDB.
+services:
+  mongo:
+    image: mongo:8
+    container_name: transcride-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongo_data:

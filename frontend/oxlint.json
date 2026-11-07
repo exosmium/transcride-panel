@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/apps/oxlint/oxlint.config.schema.json",
+  "ignorePatterns": ["dist", "node_modules"],
+  "rules": {
+    "no-unused-vars": "warn",
+    "no-console": "off"
+  },
+  "categories": {
+    "correctness": "error"
+  },
+  "plugins": ["import", "unicorn", "vue"]
+}

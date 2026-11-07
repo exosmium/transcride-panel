@@ -2,18 +2,59 @@ name: Checks
 on: [push, pull_request]
 permissions:
   contents: read
+
 jobs:
-  test:
+  backend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - name: Syntax and API tests
-        env:
-          PYTHONPATH: src
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - name: Install backend (non-MLX deps)
         run: |
-          sh -n start.sh
-          python -m compileall -q src tests
-          python -m unittest discover -s tests -v
+          python -m pip install --upgrade pip
+          python -m pip install fastapi 'uvicorn[standard]' pydantic PyYAML python-multipart pymongo numpy
+      - name: Byte-compile backend
+        run: python -m compileall -q backend
+      - name: Start MongoDB
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mongodb-org || true
+          # Fallback: use docker if apt install fails
+          if ! command -v mongod >/dev/null 2>&1; then
+            docker run -d --name mongo -p 27017:27017 mongo:8 || true
+            sleep 3
+          fi
+          mongod --dbpath /tmp/mongo --bind_ip 127.0.0.1 --port 27017 --fork --logpath /tmp/mongo.log || true
+          # Verify mongo is reachable
+          python -c "from pymongo import MongoClient; c=MongoClient(serverSelectionTimeoutMS=5000); c.admin.command('ping'); print('mongo OK')"
+      - name: Backend tests (MongoDB, no MLX)
+        env:
+          PYTHONPATH: backend/src
+        run: python -m unittest discover -s backend/tests -v
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - name: Install
+        working-directory: frontend
+        run: npm install --no-fund --no-audit
+      - name: Check (oxfmt + oxlint + vue-tsc)
+        working-directory: frontend
+        run: npm run check
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+      - name: Upload frontend dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist

@@ -10,14 +10,26 @@ credentials*
 secrets*
 *.local.*
 
-# Private recordings, transcripts, history, models and runtime files
-/data/
+# Model weights (drop into models/ — not in git)
 /models/
-/runtime/
-*.log
-*.pid
+*.safetensors
+*.gguf
+
+# Audio files (never persisted by the app, but ignore any that land here)
+*.wav
+*.mp3
+*.m4a
+*.mp4
+
+# Runtime artifacts
+/logs/
+/*.pid
+/*.log
+.mongo-data/
+.mongo/
 
 # Environments, generated packages and editor files
+node_modules/
 .venv/
 venv/
 __pycache__/
@@ -31,9 +43,3 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
-*.safetensors
-*.gguf
-*.wav
-*.mp3
-*.m4a
-*.mp4
