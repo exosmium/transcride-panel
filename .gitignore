@@ -1,0 +1,39 @@
+# Secrets and machine-specific configuration
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*
+secrets*
+*.local.*
+
+# Private recordings, transcripts, history, models and runtime files
+/data/
+/models/
+/runtime/
+*.log
+*.pid
+
+# Environments, generated packages and editor files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.cache/
+/build/
+/dist/
+.DS_Store
+.idea/
+.vscode/
+*.safetensors
+*.gguf
+*.wav
+*.mp3
+*.m4a
+*.mp4
