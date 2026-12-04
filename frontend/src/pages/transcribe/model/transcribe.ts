@@ -83,13 +83,11 @@ export const useTranscride = defineStore('transcride', {
     },
 
     async addFiles(files: File[]) {
+      const model = this.currentModel?.id ?? this.models[0]?.id ?? '';
       for (const file of files) {
         try {
           const up = await api.upload(file);
-          const { job_id } = await api.transcribe(
-            up.file_id,
-            this.currentModel?.id ?? this.models[0]?.id ?? ''
-          );
+          const { job_id } = await api.transcribe(up.file_id, model);
           this.active[job_id] = {
             id: job_id,
             status: 'queued',

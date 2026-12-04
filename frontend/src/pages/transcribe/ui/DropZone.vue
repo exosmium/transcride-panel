@@ -79,7 +79,7 @@ function onModelChange(e: Event) {
           @change="onModelChange"
         >
           <option v-for="m in store.models" :key="m.id" :value="m.id" :disabled="!m.available">
-            {{ m.label }}{{ m.available ? '' : ' — unavailable' }}
+            {{ m.tagline }}{{ m.available ? '' : ' — unavailable' }}
           </option>
         </select>
         <Icon name="doc" :size="14" class="modelbar-caret" />

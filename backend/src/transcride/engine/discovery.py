@@ -30,6 +30,11 @@ from .registry import EngineRegistry
 
 # HuggingFace snapshot folders are named ``org--name`` (or ``org--name--version``).
 _HF_NAME = re.compile(r"^(?:[a-z0-9_.-]+--)+([a-z0-9_.-]+)$")
+_WHISPER_LANGUAGES = {
+    "whisper-large-v3-lv-late-cv19": "lv",
+    "whisper-large-v3-russian-mlx": "ru",
+}
+_LANGUAGE_NAMES = {"lv": "Latvian", "ru": "Russian", "multi": "multilingual"}
 
 
 @dataclass(frozen=True)
@@ -73,11 +78,12 @@ def infer_family(model_dir: Path) -> tuple[str, list[str], dict[str, Any]]:
         return "parakeet", ["multi"], {"chunk_s": 60, "overlap_s": 15}
 
     if "Whisper" in arch or "whisper" in name or has_safetensors:
+        language = _WHISPER_LANGUAGES.get(_model_name(name))
         return (
             "whisper",
-            ["multi"],
+            [language or "multi"],
             {
-                "language": "auto",
+                "language": language,
                 "chunk_s": 30,
                 "rms_floor": 0.006,
                 "rep_ratio": 0.6,
@@ -110,15 +116,15 @@ def _size_from_name(name: str) -> str:
     return match.group(1) + "B" if match else ""
 
 
-def _label_and_tagline(folder_name: str, family: str) -> tuple[str, str]:
-    """Build the picker's label (family + size) and tagline (family + language)."""
+def _label_and_tagline(folder_name: str, family: str, language: str) -> tuple[str, str]:
+    """Build the short model label and the language-qualified picker label."""
     name = _model_name(folder_name)
     family_name = "Parakeet" if family == "parakeet" else "Whisper"
 
     size = _size_from_name(name)
     label = f"{family_name} ({size})" if size else family_name
 
-    tagline = f"{family_name} · multilingual"
+    tagline = f"{label} · {_LANGUAGE_NAMES[language]}"
     return label, tagline
 
 
@@ -145,7 +151,7 @@ def discover_models(models_dir: Path, registry: EngineRegistry | None = None) ->
             available, reason = backend.available()
         except Exception as exc:  # noqa: BLE001 - a bad folder must not kill startup
             available, reason = False, str(exc)
-        label, tagline = _label_and_tagline(entry.name, family)
+        label, tagline = _label_and_tagline(entry.name, family, languages[0])
         specs.append(
             ModelSpec(
                 id=entry.name,
